@@ -1,0 +1,722 @@
+:root {
+  --bg-deep: #050713;
+  --bg-mid: #0a0f24;
+  --ink-primary: #f6f3fb;
+  --ink-soft: rgba(235, 229, 248, 0.74);
+  --ink-muted: rgba(216, 208, 238, 0.5);
+  --accent-rose: #f6b2c7;
+  --accent-gold: #f5dfb0;
+  --accent-lilac: #cdb9ff;
+  --accent-dew: #9ed7ff;
+  --glass-bg: rgba(12, 16, 36, 0.62);
+  --glass-border: rgba(246, 214, 230, 0.18);
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse 110% 80% at 50% 105%, #121735 0%, #090d20 45%, #040610 100%);
+  touch-action: manipulation;
+}
+
+#garden-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.atmosphere-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 80% 14%, rgba(190, 210, 255, 0.08), transparent 36%),
+    radial-gradient(circle at 20% 85%, rgba(246, 164, 200, 0.06), transparent 40%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(2, 4, 12, 0.56) 100%);
+  transition: backdrop-filter 0.7s ease, background 0.7s ease;
+}
+
+.scene.is-letter-open .atmosphere-overlay {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(12, 16, 36, 0.32), rgba(3, 5, 14, 0.68) 100%);
+}
+
+/* =========================================================
+   Floating Whispers
+   ========================================================= */
+.whispers-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.whisper {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.02rem, 2.2vw, 1.32rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(252, 241, 246, 0.92);
+  text-shadow:
+    0 0 18px rgba(246, 178, 199, 0.55),
+    0 2px 12px rgba(4, 6, 18, 0.85);
+  white-space: nowrap;
+  opacity: 0;
+  animation: whisperFloat 4.2s var(--ease-out-expo) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes whisperFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.95);
+    filter: blur(4px);
+  }
+  18% {
+    opacity: 0.96;
+    transform: translate(-50%, -14px) scale(1);
+    filter: blur(0px);
+  }
+  75% {
+    opacity: 0.84;
+    transform: translate(-50%, -34px) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -54px) scale(0.98);
+    filter: blur(3px);
+  }
+}
+
+/* =========================================================
+   Top Minimal Bar
+   ========================================================= */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) clamp(16px, 3.5vw, 32px) 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+}
+
+.top-bar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bloom-badge,
+.top-actions {
+  pointer-events: auto;
+}
+
+.bloom-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(14, 19, 42, 0.48);
+  border: 1px solid rgba(246, 214, 230, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.bloom-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-rose);
+  box-shadow: 0 0 10px var(--accent-rose), 0 0 20px rgba(246, 178, 199, 0.6);
+  animation: pulseDot 3s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(0.92); opacity: 0.8; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 214, 230, 0.16);
+  background: rgba(14, 19, 42, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.icon-pill:hover {
+  background: rgba(28, 36, 74, 0.7);
+  border-color: rgba(246, 196, 214, 0.36);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.icon-pill:active {
+  transform: scale(0.96);
+}
+
+.icon-pill--ghost {
+  padding: 8px 10px;
+}
+
+/* =========================================================
+   Opening Invitation Overlay
+   ========================================================= */
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo), visibility 0.9s;
+}
+
+.intro-overlay.is-hidden {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.98);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-content {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: introRise 1.2s var(--ease-out-expo) both;
+}
+
+@keyframes introRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  color: var(--accent-gold);
+  opacity: 0.88;
+}
+
+.intro-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fbf8ff;
+  text-shadow: 0 0 36px rgba(210, 188, 255, 0.24);
+}
+
+.intro-title em {
+  font-style: italic;
+  color: var(--accent-rose);
+  text-shadow: 0 0 28px rgba(246, 178, 199, 0.42);
+}
+
+.intro-subtitle {
+  max-width: 390px;
+  font-size: clamp(0.88rem, 2.2vw, 0.98rem);
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.intro-cta {
+  position: relative;
+  margin-top: 12px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 196, 214, 0.36);
+  background: linear-gradient(135deg, rgba(246, 178, 199, 0.18), rgba(205, 185, 255, 0.14));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff7fa;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 10px 32px rgba(5, 7, 20, 0.5),
+    0 0 28px rgba(246, 178, 199, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.3s var(--ease-out-expo), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.intro-cta:hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 196, 214, 0.62);
+  box-shadow:
+    0 14px 36px rgba(5, 7, 20, 0.6),
+    0 0 40px rgba(246, 178, 199, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.intro-cta:active {
+  transform: scale(0.97);
+}
+
+.intro-cta__glow {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle, rgba(255, 224, 236, 0.25) 0%, transparent 60%);
+  animation: ctaBreath 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaBreath {
+  0%, 100% { transform: scale(0.85); opacity: 0.45; }
+  50% { transform: scale(1.15); opacity: 0.9; }
+}
+
+.intro-cta__label {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+   Bottom Dock & Reveal Message Button
+   ========================================================= */
+.bottom-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.dock-hint {
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  text-shadow: 0 2px 10px rgba(4, 6, 18, 0.9);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.7s ease, transform 0.7s var(--ease-out-expo);
+  text-align: center;
+}
+
+.dock-hint.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-btn {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 223, 176, 0.42);
+  background: linear-gradient(135deg, rgba(24, 24, 54, 0.76), rgba(40, 26, 58, 0.74));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff6f2;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  box-shadow:
+    0 12px 34px rgba(3, 5, 16, 0.65),
+    0 0 30px rgba(246, 178, 199, 0.22),
+    inset 0 1px 0 rgba(255, 245, 232, 0.22);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.reveal-btn.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal-btn:hover {
+  border-color: rgba(245, 223, 176, 0.75);
+  box-shadow:
+    0 14px 40px rgba(3, 5, 16, 0.7),
+    0 0 42px rgba(246, 178, 199, 0.38),
+    inset 0 1px 0 rgba(255, 245, 232, 0.32);
+  transform: translateY(-2px);
+}
+
+.reveal-btn:active {
+  transform: scale(0.97);
+}
+
+.reveal-btn__spark {
+  color: var(--accent-gold);
+  font-size: 0.95rem;
+  animation: sparkSpin 5s ease-in-out infinite;
+}
+
+@keyframes sparkSpin {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  50% { transform: scale(1.22) rotate(18deg); opacity: 1; }
+}
+
+/* =========================================================
+   Heartfelt Letter Modal
+   ========================================================= */
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 32px);
+  background: rgba(4, 6, 16, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out-expo), visibility 0.6s;
+}
+
+.letter-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.letter-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: clamp(28px, 5vw, 44px) clamp(24px, 5vw, 42px) clamp(26px, 4.5vw, 38px);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(246, 178, 199, 0.12), transparent 46%),
+    radial-gradient(circle at 86% 100%, rgba(168, 196, 255, 0.1), transparent 48%),
+    linear-gradient(165deg, rgba(16, 20, 44, 0.86), rgba(9, 12, 28, 0.9));
+  border: 1px solid rgba(246, 214, 230, 0.2);
+  box-shadow:
+    0 28px 80px rgba(2, 4, 14, 0.78),
+    0 0 60px rgba(246, 178, 199, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: translateY(24px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.7s var(--ease-out-expo), opacity 0.6s ease;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 178, 199, 0.25) transparent;
+}
+
+.letter-backdrop.is-open .letter-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.letter-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.letter-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink-primary);
+  transform: rotate(90deg);
+}
+
+.letter-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  color: var(--accent-gold);
+  opacity: 0.86;
+}
+
+.letter-ornament span {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 223, 176, 0.45), transparent);
+}
+
+.letter-greeting {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 5vw, 2.55rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.15;
+  text-align: center;
+  color: #fff6fa;
+  margin-bottom: 22px;
+  text-shadow: 0 0 24px rgba(246, 178, 199, 0.26);
+}
+
+.letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.letter-body p {
+  font-family: var(--font-sans);
+  font-size: clamp(0.92rem, 2.2vw, 0.99rem);
+  font-weight: 300;
+  line-height: 1.76;
+  color: rgba(244, 239, 252, 0.88);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.7s ease, transform 0.7s var(--ease-out-expo);
+}
+
+.letter-backdrop.is-open .letter-body p {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-signature {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(246, 214, 230, 0.12);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.16rem, 3vw, 1.36rem);
+  text-align: center;
+  color: var(--accent-gold);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.8s ease 0.55s, transform 0.8s var(--ease-out-expo) 0.55s;
+}
+
+.letter-backdrop.is-open .letter-signature {
+  opacity: 0.95;
+  transform: translateY(0);
+}
+
+.letter-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.letter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out-expo), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.letter-btn:active {
+  transform: scale(0.97);
+}
+
+.letter-btn--primary {
+  border: 1px solid rgba(246, 196, 214, 0.45);
+  background: linear-gradient(135deg, rgba(246, 178, 199, 0.24), rgba(205, 185, 255, 0.2));
+  color: #fff8fb;
+  box-shadow: 0 8px 24px rgba(5, 7, 20, 0.45), 0 0 24px rgba(246, 178, 199, 0.2);
+}
+
+.letter-btn--primary:hover {
+  border-color: rgba(246, 196, 214, 0.75);
+  box-shadow: 0 10px 28px rgba(5, 7, 20, 0.55), 0 0 34px rgba(246, 178, 199, 0.34);
+  transform: translateY(-1px);
+}
+
+.letter-btn--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+}
+
+.letter-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Responsive Tweaks
+   ========================================================= */
+@media (max-width: 540px) {
+  .icon-pill span {
+    display: none;
+  }
+
+  .icon-pill {
+    padding: 9px 11px;
+  }
+
+  .letter-backdrop {
+    padding: 14px;
+  }
+
+  .letter-card {
+    border-radius: 22px;
+    max-height: 92dvh;
+    padding: 22px 20px 20px;
+  }
+
+  .letter-close {
+    top: 12px;
+    right: 12px;
+  }
+
+  .letter-ornament {
+    margin-bottom: 10px;
+  }
+
+  .letter-greeting {
+    font-size: 1.75rem;
+    margin-bottom: 14px;
+  }
+
+  .letter-body {
+    gap: 11px;
+  }
+
+  .letter-body p {
+    font-size: 0.89rem;
+    line-height: 1.62;
+  }
+
+  .letter-signature {
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 1.15rem;
+  }
+
+  .letter-actions {
+    margin-top: 16px;
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .letter-btn {
+    width: 100%;
+    padding: 10px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
